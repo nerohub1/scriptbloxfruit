@@ -1,0 +1,744 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TradeHelperPremiumUI"
+screenGui.Parent = playerGui
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.ResetOnSpawn = false
+
+local mainContainer = Instance.new("Frame")
+mainContainer.Name = "MainContainer"
+mainContainer.Size = UDim2.new(0, 320, 0, 500)
+mainContainer.Position = UDim2.new(0.5, -160, 0.5, -250)
+mainContainer.BackgroundTransparency = 1
+mainContainer.Parent = screenGui
+
+local glow = Instance.new("ImageLabel")
+glow.Name = "Glow"
+glow.Size = UDim2.new(1, 40, 1, 40)
+glow.Position = UDim2.new(0, -20, 0, -20)
+glow.BackgroundTransparency = 1
+glow.Image = "rbxassetid://8992231221"
+glow.ImageColor3 = Color3.fromRGB(0, 170, 255)
+glow.ImageTransparency = 0.8
+glow.ScaleType = Enum.ScaleType.Slice
+glow.SliceCenter = Rect.new(100, 100, 100, 100)
+glow.SliceScale = 0.1
+glow.Parent = mainContainer
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(1, 0, 1, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 15)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = mainContainer
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 14)
+corner.Parent = mainFrame
+
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(15, 15, 22)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(10, 10, 15)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(15, 15, 22))
+})
+gradient.Rotation = 45
+gradient.Parent = mainFrame
+
+local topBar = Instance.new("Frame")
+topBar.Name = "TopBar"
+topBar.Size = UDim2.new(1, 0, 0, 40)
+topBar.BackgroundColor3 = Color3.fromRGB(5, 5, 8)
+topBar.BorderSizePixel = 0
+topBar.Parent = mainFrame
+
+local topBarCorner = Instance.new("UICorner")
+topBarCorner.CornerRadius = UDim.new(0, 14)
+topBarCorner.Parent = topBar
+
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.new(0, 200, 1, 0)
+titleLabel.Position = UDim2.new(0, 15, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "NERO TRADE SCAM"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 20
+titleLabel.Font = Enum.Font.GothamBlack
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Parent = topBar
+
+local titleGlow = Instance.new("UIGradient")
+titleGlow.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(100, 255, 255))
+})
+titleGlow.Transparency = NumberSequence.new({
+    NumberSequenceKeypoint.new(0, 0),
+    NumberSequenceKeypoint.new(1, 0.3)
+})
+titleGlow.Parent = titleLabel
+
+local controlButtons = Instance.new("Frame")
+controlButtons.Name = "ControlButtons"
+controlButtons.Size = UDim2.new(0, 60, 1, 0)
+controlButtons.Position = UDim2.new(1, -65, 0, 0)
+controlButtons.BackgroundTransparency = 1
+controlButtons.Parent = topBar
+
+local function createControlButton(name, color, position)
+    local button = Instance.new("TextButton")
+    button.Name = name
+    button.Size = UDim2.new(0, 20, 0, 20)
+    button.Position = position
+    button.BackgroundColor3 = color
+    button.BorderSizePixel = 0
+    button.Text = ""
+    button.AutoButtonColor = false
+    button.Parent = controlButtons
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = button
+    
+    local hoverGradient = Instance.new("UIGradient")
+    hoverGradient.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, color),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(
+            math.min(255, color.R * 255 + 40),
+            math.min(255, color.G * 255 + 40),
+            math.min(255, color.B * 255 + 40)
+        ))
+    })
+    hoverGradient.Parent = button
+    
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {Size = UDim2.new(0, 22, 0, 22)}):Play()
+    end)
+    
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {Size = UDim2.new(0, 20, 0, 20)}):Play()
+    end)
+    
+    return button
+end
+
+local minimizeBtn = createControlButton("Minimize", Color3.fromRGB(255, 200, 0), UDim2.new(0, 5, 0.5, -10))
+local closeBtn = createControlButton("Close", Color3.fromRGB(255, 50, 50), UDim2.new(1, -25, 0.5, -10))
+
+local statusContainer = Instance.new("Frame")
+statusContainer.Name = "StatusContainer"
+statusContainer.Size = UDim2.new(1, -30, 0, 70)
+statusContainer.Position = UDim2.new(0, 15, 0, 50)
+statusContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+statusContainer.BorderSizePixel = 0
+statusContainer.Parent = mainFrame
+
+local statusCorner = Instance.new("UICorner")
+statusCorner.CornerRadius = UDim.new(0, 12)
+statusCorner.Parent = statusContainer
+
+local statusGlow = Instance.new("Frame")
+statusGlow.Name = "StatusGlow"
+statusGlow.Size = UDim2.new(1, 4, 1, 4)
+statusGlow.Position = UDim2.new(0, -2, 0, -2)
+statusGlow.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+statusGlow.BackgroundTransparency = 0.7
+statusGlow.BorderSizePixel = 0
+statusGlow.ZIndex = -1
+statusGlow.Parent = statusContainer
+
+local statusGlowCorner = Instance.new("UICorner")
+statusGlowCorner.CornerRadius = UDim.new(0, 14)
+statusGlowCorner.Parent = statusGlow
+
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "Status"
+statusLabel.Size = UDim2.new(1, -20, 0.5, -5)
+statusLabel.Position = UDim2.new(0, 10, 0, 5)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "STATUS"
+statusLabel.TextColor3 = Color3.fromRGB(150, 150, 200)
+statusLabel.TextSize = 14
+statusLabel.Font = Enum.Font.GothamMedium
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.Parent = statusContainer
+
+local statusValue = Instance.new("TextLabel")
+statusValue.Name = "StatusValue"
+statusValue.Size = UDim2.new(1, -20, 0.5, -5)
+statusValue.Position = UDim2.new(0, 10, 0.5, 0)
+statusValue.BackgroundTransparency = 1
+statusValue.Text = "Not in trade"
+statusValue.TextColor3 = Color3.fromRGB(255, 100, 100)
+statusValue.TextSize = 16
+statusValue.Font = Enum.Font.GothamBold
+statusValue.TextXAlignment = Enum.TextXAlignment.Left
+statusValue.Parent = statusContainer
+
+local inputContainer = Instance.new("Frame")
+inputContainer.Name = "InputContainer"
+inputContainer.Size = UDim2.new(1, -30, 0, 50)
+inputContainer.Position = UDim2.new(0, 15, 0, 130)
+inputContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+inputContainer.BorderSizePixel = 0
+inputContainer.Parent = mainFrame
+
+local inputCorner = Instance.new("UICorner")
+inputCorner.CornerRadius = UDim.new(0, 12)
+inputCorner.Parent = inputContainer
+
+local inputGlow = Instance.new("Frame")
+inputGlow.Size = UDim2.new(1, 4, 1, 4)
+inputGlow.Position = UDim2.new(0, -2, 0, -2)
+inputGlow.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+inputGlow.BackgroundTransparency = 0.7
+inputGlow.BorderSizePixel = 0
+inputGlow.ZIndex = -1
+inputGlow.Parent = inputContainer
+
+local inputGlowCorner = Instance.new("UICorner")
+inputGlowCorner.CornerRadius = UDim.new(0, 14)
+inputGlowCorner.Parent = inputGlow
+
+local inputBox = Instance.new("TextBox")
+inputBox.Name = "FruitInput"
+inputBox.Size = UDim2.new(1, -100, 1, 0)
+inputBox.Position = UDim2.new(0, 10, 0, 0)
+inputBox.BackgroundTransparency = 1
+inputBox.PlaceholderText = "Fruit Name: Ex. Dragon"
+inputBox.Text = ""
+inputBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+inputBox.TextSize = 14
+inputBox.Font = Enum.Font.GothamMedium
+inputBox.TextXAlignment = Enum.TextXAlignment.Left
+inputBox.PlaceholderColor3 = Color3.fromRGB(150, 150, 200)
+inputBox.Parent = inputContainer
+
+local buttonContainer = Instance.new("Frame")
+buttonContainer.Name = "ButtonContainer"
+buttonContainer.Size = UDim2.new(0, 80, 0, 30)
+buttonContainer.Position = UDim2.new(1, -90, 0.5, -15)
+buttonContainer.BackgroundTransparency = 1
+buttonContainer.Parent = inputContainer
+
+local clearButton = Instance.new("TextButton")
+clearButton.Name = "ClearButton"
+clearButton.Size = UDim2.new(0, 35, 1, 0)
+clearButton.Position = UDim2.new(0, 0, 0, 0)
+clearButton.BackgroundColor3 = Color3.fromRGB(255, 100, 100)
+clearButton.BorderSizePixel = 0
+clearButton.Text = "Clear"
+clearButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+clearButton.TextSize = 12
+clearButton.Font = Enum.Font.GothamBold
+clearButton.Parent = buttonContainer
+
+local clearButtonCorner = Instance.new("UICorner")
+clearButtonCorner.CornerRadius = UDim.new(0, 8)
+clearButtonCorner.Parent = clearButton
+
+local addButton = Instance.new("TextButton")
+addButton.Name = "AddButton"
+addButton.Size = UDim2.new(0, 35, 1, 0)
+addButton.Position = UDim2.new(1, -35, 0, 0)
+addButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+addButton.BorderSizePixel = 0
+addButton.Text = "Add"
+addButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+addButton.TextSize = 12
+addButton.Font = Enum.Font.GothamBold
+addButton.Parent = buttonContainer
+
+local addButtonCorner = Instance.new("UICorner")
+addButtonCorner.CornerRadius = UDim.new(0, 8)
+addButtonCorner.Parent = addButton
+
+clearButton.MouseEnter:Connect(function()
+    TweenService:Create(clearButton, TweenInfo.new(0.2), {
+        BackgroundColor3 = Color3.fromRGB(255, 130, 130),
+        Size = UDim2.new(0, 38, 1, 0)
+    }):Play()
+end)
+
+clearButton.MouseLeave:Connect(function()
+    TweenService:Create(clearButton, TweenInfo.new(0.2), {
+        BackgroundColor3 = Color3.fromRGB(255, 100, 100),
+        Size = UDim2.new(0, 35, 1, 0)
+    }):Play()
+end)
+
+addButton.MouseEnter:Connect(function()
+    TweenService:Create(addButton, TweenInfo.new(0.2), {
+        BackgroundColor3 = Color3.fromRGB(0, 230, 130),
+        Size = UDim2.new(0, 38, 1, 0)
+    }):Play()
+end)
+
+addButton.MouseLeave:Connect(function()
+    TweenService:Create(addButton, TweenInfo.new(0.2), {
+        BackgroundColor3 = Color3.fromRGB(0, 200, 100),
+        Size = UDim2.new(0, 35, 1, 0)
+    }):Play()
+end)
+
+local function createPremiumToggle(name, position, enabled)
+    local toggleContainer = Instance.new("Frame")
+    toggleContainer.Name = name .. "Toggle"
+    toggleContainer.Size = UDim2.new(1, -30, 0, 60)
+    toggleContainer.Position = position
+    toggleContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+    toggleContainer.BorderSizePixel = 0
+    toggleContainer.Parent = mainFrame
+    
+    local toggleCorner = Instance.new("UICorner")
+    toggleCorner.CornerRadius = UDim.new(0, 12)
+    toggleCorner.Parent = toggleContainer
+    
+    local toggleGlow = Instance.new("Frame")
+    toggleGlow.Size = UDim2.new(1, 4, 1, 4)
+    toggleGlow.Position = UDim2.new(0, -2, 0, -2)
+    toggleGlow.BackgroundColor3 = enabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(100, 100, 150)
+    toggleGlow.BackgroundTransparency = 0.7
+    toggleGlow.BorderSizePixel = 0
+    toggleGlow.ZIndex = -1
+    toggleGlow.Parent = toggleContainer
+    
+    local toggleGlowCorner = Instance.new("UICorner")
+    toggleGlowCorner.CornerRadius = UDim.new(0, 14)
+    toggleGlowCorner.Parent = toggleGlow
+    
+    local label = Instance.new("TextLabel")
+    label.Name = "Label"
+    label.Size = UDim2.new(0.6, 0, 1, 0)
+    label.Position = UDim2.new(0, 15, 0, 0)
+    label.BackgroundTransparency = 1
+    label.Text = name
+    label.TextColor3 = enabled and Color3.fromRGB(200, 255, 200) or Color3.fromRGB(180, 180, 220)
+    label.TextSize = 16
+    label.Font = Enum.Font.GothamMedium
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = toggleContainer
+    
+    local switch = Instance.new("Frame")
+    switch.Name = "Switch"
+    switch.Size = UDim2.new(0, 70, 0, 30)
+    switch.Position = UDim2.new(1, -85, 0.5, -15)
+    switch.BackgroundColor3 = enabled and Color3.fromRGB(0, 40, 20) or Color3.fromRGB(40, 20, 20)
+    switch.BorderSizePixel = 0
+    switch.Parent = toggleContainer
+    
+    local switchCorner = Instance.new("UICorner")
+    switchCorner.CornerRadius = UDim.new(0, 15)
+    switchCorner.Parent = switch
+    
+    local knob = Instance.new("Frame")
+    knob.Name = "Knob"
+    knob.Size = UDim2.new(0, 26, 0, 26)
+    knob.Position = enabled and UDim2.new(1, -28, 0.5, -13) or UDim2.new(0, 2, 0.5, -13)
+    knob.BackgroundColor3 = enabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(255, 100, 100)
+    knob.BorderSizePixel = 0
+    knob.Parent = switch
+    
+    local knobCorner = Instance.new("UICorner")
+    knobCorner.CornerRadius = UDim.new(0, 13)
+    knobCorner.Parent = knob
+    
+    local knobGlow = Instance.new("UIGradient")
+    knobGlow.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, knob.BackgroundColor3),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+    })
+    knobGlow.Transparency = NumberSequence.new(0.5)
+    knobGlow.Parent = knob
+    
+    local button = Instance.new("TextButton")
+    button.Name = "Button"
+    button.Size = UDim2.new(1, 0, 1, 0)
+    button.BackgroundTransparency = 1
+    button.Text = ""
+    button.Parent = toggleContainer
+    
+    button.MouseEnter:Connect(function()
+        TweenService:Create(toggleContainer, TweenInfo.new(0.2), {
+            BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+        }):Play()
+    end)
+    
+    button.MouseLeave:Connect(function()
+        TweenService:Create(toggleContainer, TweenInfo.new(0.2), {
+            BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+        }):Play()
+    end)
+    
+    return {
+        container = toggleContainer,
+        switch = switch,
+        knob = knob,
+        label = label,
+        button = button,
+        glow = toggleGlow,
+        enabled = enabled
+    }
+end
+
+local freezeToggle = createPremiumToggle("FREEZE TRADE", UDim2.new(0, 15, 0, 190), false)
+local forceToggle = createPremiumToggle("FORCE ACCEPT", UDim2.new(0, 15, 0, 260), false)
+
+local notificationText = Instance.new("TextLabel")
+notificationText.Name = "NotificationText"
+notificationText.Size = UDim2.new(1, -30, 0, 30)
+notificationText.Position = UDim2.new(0, 15, 0, 330)
+notificationText.BackgroundTransparency = 1
+notificationText.Text = ""
+notificationText.TextColor3 = Color3.fromRGB(150, 150, 200)
+notificationText.TextSize = 14
+notificationText.Font = Enum.Font.GothamMedium
+notificationText.TextXAlignment = Enum.TextXAlignment.Center
+notificationText.Visible = false
+notificationText.Parent = mainFrame
+
+local minimizedIcon = Instance.new("ImageButton")
+minimizedIcon.Name = "MinimizedIcon"
+minimizedIcon.Size = UDim2.new(0, 40, 0, 40)
+minimizedIcon.BackgroundColor3 = Color3.fromRGB(255, 200, 0)
+minimizedIcon.BorderSizePixel = 0
+minimizedIcon.Image = "rbxassetid://129814192461084"
+minimizedIcon.ImageColor3 = Color3.fromRGB(255, 255, 255)
+minimizedIcon.Visible = false
+minimizedIcon.Parent = screenGui
+
+local minimizedIconCorner = Instance.new("UICorner")
+minimizedIconCorner.CornerRadius = UDim.new(0, 8)
+minimizedIconCorner.Parent = minimizedIcon
+
+local minimizedIconGlow = Instance.new("ImageLabel")
+minimizedIconGlow.Name = "MinimizedIconGlow"
+minimizedIconGlow.Size = UDim2.new(1, 10, 1, 10)
+minimizedIconGlow.Position = UDim2.new(0, -5, 0, -5)
+minimizedIconGlow.BackgroundTransparency = 1
+minimizedIconGlow.Image = "rbxassetid://8992231221"
+minimizedIconGlow.ImageColor3 = Color3.fromRGB(255, 200, 0)
+minimizedIconGlow.ImageTransparency = 0.7
+minimizedIconGlow.ScaleType = Enum.ScaleType.Slice
+minimizedIconGlow.SliceCenter = Rect.new(100, 100, 100, 100)
+minimizedIconGlow.SliceScale = 0.1
+minimizedIconGlow.Visible = false
+minimizedIconGlow.Parent = minimizedIcon
+
+local isMinimized = false
+local minimizedPosition = UDim2.new(0.5, 0, 0.5, 0)
+
+local function animatePremiumToggle(toggle, enabled)
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+    
+    local knobTween = TweenService:Create(toggle.knob, tweenInfo, {
+        Position = enabled and UDim2.new(1, -28, 0.5, -13) or UDim2.new(0, 2, 0.5, -13),
+        BackgroundColor3 = enabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(255, 100, 100)
+    })
+    
+    local switchTween = TweenService:Create(toggle.switch, tweenInfo, {
+        BackgroundColor3 = enabled and Color3.fromRGB(0, 40, 20) or Color3.fromRGB(40, 20, 20)
+    })
+    
+    local labelTween = TweenService:Create(toggle.label, tweenInfo, {
+        TextColor3 = enabled and Color3.fromRGB(200, 255, 200) or Color3.fromRGB(180, 180, 220)
+    })
+    
+    local glowTween = TweenService:Create(toggle.glow, tweenInfo, {
+        BackgroundColor3 = enabled and Color3.fromRGB(0, 255, 150) or Color3.fromRGB(100, 100, 150)
+    })
+    
+    knobTween:Play()
+    switchTween:Play()
+    labelTween:Play()
+    glowTween:Play()
+end
+
+local function showNotification(text, color)
+    notificationText.Text = text
+    notificationText.TextColor3 = color
+    notificationText.Visible = true
+    
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    TweenService:Create(notificationText, tweenInfo, {
+        TextTransparency = 0
+    }):Play()
+    
+    wait(3)
+    
+    TweenService:Create(notificationText, tweenInfo, {
+        TextTransparency = 1
+    }):Play()
+    
+    wait(0.3)
+    notificationText.Visible = false
+    notificationText.TextTransparency = 0
+end
+
+local inTrade = false
+local tradingPartner = ""
+local tradeConnection
+
+local function checkTradeStatus()
+    local playerGui = player.PlayerGui
+    local mainGui = playerGui:FindFirstChild("Main")
+    if not mainGui then return false, "" end
+    
+    local tradeFrame = mainGui:FindFirstChild("Trade")
+    if not tradeFrame or not tradeFrame.Visible then return false, "" end
+
+    local container = tradeFrame:FindFirstChild("Container")
+    if not container then return false, "" end
+    
+    local frame1 = container:FindFirstChild("1")
+    local frame2 = container:FindFirstChild("2")
+    if not frame1 or not frame2 then return false, "" end
+
+    local player1Label = frame1:FindFirstChild("TextLabel")
+    local player2Label = frame2:FindFirstChild("TextLabel")
+    if not player1Label or not player2Label then return false, "" end
+
+    local localPlayerName = string.lower(player.Name)
+    local localPlayerDisplay = string.lower(player.DisplayName)
+    local player1Name = string.lower(player1Label.Text)
+    local player2Name = string.lower(player2Label.Text)
+    
+    local tradingPartnerName
+    if player1Name == localPlayerName or player1Name == localPlayerDisplay then
+        tradingPartnerName = player2Name
+    elseif player2Name == localPlayerName or player2Name == localPlayerDisplay then
+        tradingPartnerName = player1Name
+    else
+        return false, ""
+    end
+    
+    return true, tradingPartnerName
+end
+
+local function updateUI()
+    local isInTrade, partner = checkTradeStatus()
+    
+    if isInTrade ~= inTrade then
+        inTrade = isInTrade
+        tradingPartner = partner
+        
+        if inTrade then
+            statusValue.Text = "TRADING: " .. partner
+            statusValue.TextColor3 = Color3.fromRGB(0, 255, 150)
+            
+            TweenService:Create(statusGlow, TweenInfo.new(0.3), {
+                BackgroundColor3 = Color3.fromRGB(0, 255, 150)
+            }):Play()
+        else
+            statusValue.Text = "Not in trade"
+            statusValue.TextColor3 = Color3.fromRGB(255, 100, 100)
+            
+            TweenService:Create(statusGlow, TweenInfo.new(0.3), {
+                BackgroundColor3 = Color3.fromRGB(255, 100, 100)
+            }):Play()
+            
+            if freezeToggle.enabled then
+                freezeToggle.enabled = false
+                animatePremiumToggle(freezeToggle, false)
+            end
+            if forceToggle.enabled then
+                forceToggle.enabled = false
+                animatePremiumToggle(forceToggle, false)
+            end
+        end
+    end
+end
+
+clearButton.MouseButton1Click:Connect(function()
+    inputBox.Text = ""
+    TweenService:Create(inputBox, TweenInfo.new(0.2), {
+        TextColor3 = Color3.fromRGB(255, 255, 255)
+    }):Play()
+end)
+
+addButton.MouseButton1Click:Connect(function()
+    if inputBox.Text == "" then
+        spawn(function()
+            showNotification("Please enter a fruit name!", Color3.fromRGB(255, 100, 100))
+        end)
+        return
+    end
+    
+    spawn(function()
+        showNotification("Added: " .. inputBox.Text, Color3.fromRGB(0, 200, 100))
+    end)
+    inputBox.Text = ""
+end)
+
+freezeToggle.button.MouseButton1Click:Connect(function()
+    if not inTrade then
+        spawn(function()
+            showNotification("You need to be in a trade!", Color3.fromRGB(255, 100, 100))
+        end)
+        return
+    end
+    
+    freezeToggle.enabled = not freezeToggle.enabled
+    animatePremiumToggle(freezeToggle, freezeToggle.enabled)
+end)
+
+forceToggle.button.MouseButton1Click:Connect(function()
+    if not inTrade then
+        spawn(function()
+            showNotification("You need to be in a trade!", Color3.fromRGB(255, 100, 100))
+        end)
+        return
+    end
+    
+    forceToggle.enabled = not forceToggle.enabled
+    animatePremiumToggle(forceToggle, forceToggle.enabled)
+    
+    if forceToggle.enabled then
+        spawn(function()
+            wait(11)
+            if forceToggle.enabled then
+                showNotification("Trade Complete!", Color3.fromRGB(0, 255, 150))
+            end
+        end)
+    end
+end)
+
+local isDragging = false
+local dragStart = nil
+local startPos = nil
+
+local function startPremiumDrag(input)
+    if isMinimized then return end
+    isDragging = true
+    dragStart = input.Position
+    startPos = mainContainer.Position
+end
+
+local function updatePremiumDrag(input)
+    if isDragging and not isMinimized then
+        local delta = input.Position - dragStart
+        mainContainer.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end
+
+local function endPremiumDrag()
+    isDragging = false
+end
+
+topBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        startPremiumDrag(input)
+    end
+end)
+
+minimizeBtn.MouseButton1Click:Connect(function()
+    if isMinimized then
+        minimizedIcon.Visible = false
+        minimizedIconGlow.Visible = false
+        
+        mainContainer.Position = minimizedPosition
+        mainContainer.Size = UDim2.new(0, 0, 0, 0)
+        
+        local restoreTween = TweenService:Create(mainContainer, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 320, 0, 500),
+            Position = minimizedPosition
+        })
+        restoreTween:Play()
+        restoreTween.Completed:Wait()
+        
+        mainFrame.Visible = true
+        glow.Visible = true
+        isMinimized = false
+    else
+        minimizedPosition = mainContainer.Position
+        
+        mainFrame.Visible = false
+        glow.Visible = false
+        
+        local currentPos = mainContainer.Position
+        minimizedIcon.Position = UDim2.new(
+            currentPos.X.Scale, 
+            currentPos.X.Offset + 140, 
+            currentPos.Y.Scale, 
+            currentPos.Y.Offset + 230
+        )
+        minimizedIcon.Size = UDim2.new(0, 0, 0, 0)
+        minimizedIcon.Visible = true
+        minimizedIconGlow.Visible = true
+        
+        local minimizeTween = TweenService:Create(mainContainer, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+            Size = UDim2.new(0, 0, 0, 0),
+            Position = currentPos
+        })
+        minimizeTween:Play()
+        minimizeTween.Completed:Wait()
+        
+        isMinimized = true
+        
+        local iconEntrance = TweenService:Create(minimizedIcon, TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 40, 0, 40)
+        })
+        iconEntrance:Play()
+    end
+end)
+
+minimizedIcon.MouseButton1Click:Connect(function()
+    if isMinimized then
+        minimizedIcon.Visible = false
+        minimizedIconGlow.Visible = false
+        
+        mainContainer.Position = minimizedPosition
+        mainContainer.Size = UDim2.new(0, 0, 0, 0)
+        
+        local restoreTween = TweenService:Create(mainContainer, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Size = UDim2.new(0, 320, 0, 500),
+            Position = minimizedPosition
+        })
+        restoreTween:Play()
+        restoreTween.Completed:Wait()
+        
+        mainFrame.Visible = true
+        glow.Visible = true
+        isMinimized = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then
+        updatePremiumDrag(input)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        endPremiumDrag()
+    end
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+    local closeTween = TweenService:Create(mainContainer, TweenInfo.new(0.4), {
+        Size = UDim2.new(0, 0, 0, 0),
+        Position = UDim2.new(0.5, 0, 0.5, 0)
+    })
+    closeTween:Play()
+    closeTween.Completed:Wait()
+    screenGui:Destroy()
+end)
+
+tradeConnection = RunService.Heartbeat:Connect(updateUI)
+
+local entranceTween = TweenService:Create(mainContainer, TweenInfo.new(0.8, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Size = UDim2.new(0, 320, 0, 500),
+    Position = UDim2.new(0.5, -160, 0.5, -250)
+})
+mainContainer.Size = UDim2.new(0, 0, 0, 0)
+mainContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+entranceTween:Play()
